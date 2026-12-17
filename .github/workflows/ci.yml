@@ -36,4 +36,25 @@ jobs:
       - name: Verify Kettu dist artifact metadata
         run: |
           test -s kettu-plugin/dist/index.js
-          node -e "const fs=require('fs');const m=JSON.parse(fs.readFileSync('kettu-plugin/dist/manifest.json','utf8'));if(m.main!=='index.js')process.exit(1);if(!/^[A-F0-9]{64}$/.test(String(m.hash||'')))process.exit(1);"
+          node <<'NODE'
+          const fs = require("node:fs");
+          const manifest = JSON.parse(fs.readFileSync("kettu-plugin/dist/manifest.json", "utf8"));
+          if (manifest.format !== 1 || manifest.id !== "key-intercept" || manifest.version !== "1.0.0") {
+            throw new Error("Missing required external plugin manifest metadata");
+          }
+          if (manifest.main !== "index.js" || manifest.dist?.script !== "index.js") {
+            throw new Error("Plugin script entrypoint is missing");
+          }
+          if (!manifest.dependencies?.["valenced.api"] || !manifest.dependencies?.discord) {
+            throw new Error("Required Valenced and Discord dependencies are missing");
+          }
+          if (!/^[A-F0-9]{64}$/.test(String(manifest.hash || ""))) {
+            throw new Error("Plugin bundle hash is invalid");
+          }
+          NODE
+
+      - name: Build Valenced plugin
+        run: npm --prefix kettu-plugin run build:valenced
+
+      - name: Verify Valenced plugin artifact
+        run: npm --prefix kettu-plugin run test:valenced

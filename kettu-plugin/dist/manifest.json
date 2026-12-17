@@ -1,6 +1,21 @@
 {
+  "format": 1,
+  "id": "key-intercept",
   "name": "key intercept",
   "description": "Key Intercept for Kettu (mobile) using loopback relay sync",
+  "author": "supersliser <277137325342064640>",
+  "version": "1.0.0",
+  "dependencies": {
+    "valenced.api": {
+      "version": "*"
+    },
+    "discord": {
+      "version": "*"
+    }
+  },
+  "dist": {
+    "script": "index.js"
+  },
   "authors": [
     {
       "name": "supersliser",
@@ -8,7 +23,7 @@
     }
   ],
   "main": "index.js",
-  "hash": "A9A13DD7D3585AA61979BE0D495B8A8E7E2DD571708B88113B14358D9F929C93",
+  "hash": "67D91787D8BB91CE83BE25074AC11A65C235EC7897F58E654B69067859A543F1",
   "vendetta": {
     "icon": "ic_message_edit"
   }

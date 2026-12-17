@@ -3239,11 +3239,9 @@ const plugin = {
             startBackgroundMobileSyncWatcher();
             patchSendMessage();
             const profileActionRegistered = registerProfileActionFallback();
-            console.log(`${LOG_PREFIX} entrypoints registered`, {
-                settingsLauncher: true,
-                badge: true,
-                badgeList: true,
-                contextMenus: true,
+            console.log(`${LOG_PREFIX} plugin started`, {
+                settingsComponent: true,
+                sendMessagePatched: typeof unpatchSendMessage === "function",
                 profileActionFallback: profileActionRegistered
             });
         });

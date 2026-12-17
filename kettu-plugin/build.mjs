@@ -3,9 +3,11 @@ import { mkdir, readFile, writeFile } from "node:fs/promises";
 
 const manifestPath = new URL("./manifest.json", import.meta.url);
 const sourcePath = new URL("./src/index.js", import.meta.url);
-const distDir = new URL("./dist/", import.meta.url);
-const distMainPath = new URL("./dist/index.js", import.meta.url);
-const distManifestPath = new URL("./dist/manifest.json", import.meta.url);
+const valencedCompatPath = new URL("./src/valenced-compat.js", import.meta.url);
+const valencedBuild = process.argv.includes("--valenced-build");
+const distDir = new URL(valencedBuild ? "./dist-valenced/" : "./dist/", import.meta.url);
+const distMainPath = new URL(valencedBuild ? "./dist-valenced/index.js" : "./dist/index.js", import.meta.url);
+const distManifestPath = new URL(valencedBuild ? "./dist-valenced/manifest.json" : "./dist/manifest.json", import.meta.url);
 
 const manifest = JSON.parse(await readFile(manifestPath, "utf8"));
 const source = await readFile(sourcePath, "utf8");
@@ -24,7 +26,28 @@ const sourceWithoutExports = source
     .replace(/__KEY_INTERCEPT_DEVELOPER_MODE__/g, developerMode ? "true" : "false")
     .trim();
 
-const builtSource = `(function(vendetta){${sourceWithoutExports}\nreturn plugin;})(vendetta)`;
+let builtSource;
+if (valencedBuild) {
+    const compatSource = (await readFile(valencedCompatPath, "utf8")).trim();
+    const valencedSource = sourceWithoutExports
+        .replaceAll("globalThis?.vendetta", "vendetta")
+        .replace("const plugin = {", "const legacyPlugin = {");
+
+    builtSource = `(() => {
+${compatSource}
+const vendetta = createVendettaCompat(valenced);
+${valencedSource}
+return {
+    default: plugin({
+        start: () => legacyPlugin.onLoad(),
+        stop: () => legacyPlugin.onUnload(),
+        SettingsComponent: legacyPlugin.settings
+    })
+};
+})()`;
+} else {
+    builtSource = `(function(vendetta){${sourceWithoutExports}\nreturn plugin;})(vendetta)`;
+}
 
 await mkdir(distDir, { recursive: true });
 await writeFile(distMainPath, builtSource);
