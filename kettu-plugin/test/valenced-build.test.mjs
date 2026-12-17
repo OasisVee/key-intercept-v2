@@ -17,6 +17,20 @@ let intervalId = 0;
 const originalSetInterval = globalThis.setInterval;
 const originalSetTimeout = globalThis.setTimeout;
 const originalClearInterval = globalThis.clearInterval;
+const React = {
+    createElement: (type, props, ...children) => ({ type, props, children }),
+    useState: initialValue => [typeof initialValue === "function" ? initialValue() : initialValue, () => {}],
+    useEffect() {},
+    useRef: current => ({ current }),
+    useCallback: callback => callback
+};
+const ReactNative = {
+    View: "View",
+    Text: "Text",
+    TextInput: "TextInput",
+    Pressable: "Pressable",
+    Dimensions: { get: () => ({ height: 900 }) }
+};
 globalThis.setInterval = () => ++intervalId;
 globalThis.setTimeout = () => ++intervalId;
 globalThis.clearInterval = () => {};
@@ -36,7 +50,7 @@ const loadedPlugin = new Function("valenced", "plugin", `return ${script};`)(
                 }
             }
         },
-        react: { native: {} },
+        react: { React, ReactNative, native: {} },
         patcher: {
             before(target, method) {
                 assert.equal(method, "sendMessage");
@@ -61,6 +75,11 @@ assert.equal(typeof options.SettingsComponent, "function");
 try {
     await options.start();
     assert.equal(beforePatch, true);
+    const settingsElement = options.SettingsComponent({});
+    assert.ok(settingsElement);
+    assert.equal(typeof settingsElement.type, "function");
+    const settingsOutput = settingsElement.type(settingsElement.props);
+    assert.equal(settingsOutput.type, ReactNative.View);
 } finally {
     try {
         await options.stop();

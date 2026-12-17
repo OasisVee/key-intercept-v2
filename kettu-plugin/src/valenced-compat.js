@@ -39,8 +39,8 @@ function createVendettaCompat(valenced) {
         metro: {
             findByProps,
             common: {
-                React: valenced.react,
-                ReactNative: valenced.react.native
+                React: valenced.react.React,
+                ReactNative: valenced.react.ReactNative
             }
         },
         patcher: {
