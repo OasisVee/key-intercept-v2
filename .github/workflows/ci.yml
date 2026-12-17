@@ -52,3 +52,9 @@ jobs:
             throw new Error("Plugin bundle hash is invalid");
           }
           NODE
+
+      - name: Build Valenced plugin
+        run: npm --prefix kettu-plugin run build:valenced
+
+      - name: Verify Valenced plugin artifact
+        run: npm --prefix kettu-plugin run test:valenced

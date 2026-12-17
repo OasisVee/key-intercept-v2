@@ -64,9 +64,9 @@ jobs:
         env:
           RELEASE_TAG: ${{ needs.determine-version.outputs.release_tag }}
         run: |
-          npm --prefix kettu-plugin run build
+          npm --prefix kettu-plugin run build:valenced
           mkdir -p artifacts
-          (cd kettu-plugin/dist && zip -qr "../../artifacts/kettu-plugin-${RELEASE_TAG}.zip" .)
+          (cd kettu-plugin/dist-valenced && zip -qr "../../artifacts/kettu-plugin-${RELEASE_TAG}.zip" .)
 
       - name: Upload Kettu plugin artifact
         uses: actions/upload-artifact@v4

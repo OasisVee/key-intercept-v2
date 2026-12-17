@@ -1,6 +1,7 @@
 /target
 **/target
 **/node_modules
+kettu-plugin/dist-valenced/
 */.idea
 .idea
 *.jks

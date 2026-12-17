@@ -7,7 +7,9 @@
   "scripts": {
     "test": "node ./test/react-compat.test.mjs",
     "build": "node build.mjs --release-build",
-    "build:developer": "node build.mjs --developer-build"
+    "build:developer": "node build.mjs --developer-build",
+    "build:valenced": "node build.mjs --release-build --valenced-build",
+    "test:valenced": "node ./test/valenced-build.test.mjs"
   },
   "license": "MIT"
 }
